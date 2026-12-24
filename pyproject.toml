@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "microscopy-analysis-agent"
+version = "0.1.0"
+description = "AI agent that counts and measures cell nuclei in microscopy images"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Nour Al Khoury" }]
+requires-python = ">=3.11"
+dependencies = [
+    "scikit-image",
+    "matplotlib",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
