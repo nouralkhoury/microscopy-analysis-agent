@@ -13,6 +13,7 @@ requires-python = ">=3.11"
 dependencies = [
     "scikit-image",
     "matplotlib",
+    "requests>=2.34.2",
 ]
 
 [dependency-groups]
