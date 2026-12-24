@@ -45,6 +45,20 @@ Images are not stored in this repository. Download them from the source and chec
 
 To be added once the segmentation has been measured against the labeled data.
 
+
+## Setup
+
+Requires [uv](https://docs.astral.sh/uv/).
+
+```bash
+git clone https://github.com/nouralkhoury/microscopy-analysis-agent.git
+cd microscopy-analysis-agent
+uv sync
+```
+
+Usage instructions will follow with the first working version.
+
+
 ## How to run
 
 To be added with the first working version.
