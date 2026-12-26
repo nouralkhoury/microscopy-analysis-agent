@@ -29,7 +29,7 @@ def download_and_extract(name, url, data_dir):
     response = requests.get(url, stream=True, timeout=60)
     response.raise_for_status()  # Raise an error for bad HTTP status codes 
 
-    with tempfile.TemporaryDirectory() as tmpdirname:
+    with tempfile.TemporaryDirectory(dir=data_dir) as tmpdirname:
         zip_path = Path(tmpdirname) / name
         logger.info("Created temporary directory")
         with open(zip_path, mode="wb") as file:
