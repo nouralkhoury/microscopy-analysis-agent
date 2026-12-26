@@ -3,6 +3,7 @@ import tempfile
 import requests
 import zipfile
 import logging
+import shutil
 
 logger = logging.getLogger(__name__)
 FORMAT = '%(asctime)s %(levelname)s %(message)s'
@@ -18,6 +19,13 @@ urls = {
 
 def download_and_extract(name, url, data_dir):
 
+    # skip if data exists
+    folder = Path(name).stem
+    target = data_dir / folder
+    if target.exists():
+        logger.info(f"{folder} already exists. Skipping")
+        return
+
     response = requests.get(url, stream=True, timeout=60)
     response.raise_for_status()  # Raise an error for bad HTTP status codes 
 
@@ -30,11 +38,15 @@ def download_and_extract(name, url, data_dir):
 
         logger.info(f"Unzipping of {name} initiated")
         with zipfile.ZipFile(zip_path) as archive:
-            archive.extractall(data_dir)
+            archive.extractall(tmpdirname)
+
+        shutil.move(Path(tmpdirname) / folder, target)  # only move on success
 
 
 def main():
-    data_dir = "data"
+    data_dir = Path(__file__).resolve().parent.parent / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+
     try:
         for name, url in urls.items():
             logger.info(f"Started downloading {name}")
