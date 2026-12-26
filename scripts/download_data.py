@@ -1,9 +1,11 @@
-import zipfile
+from pathlib import Path
+import tempfile
 import requests
+import zipfile
 import logging
 
 logger = logging.getLogger(__name__)
-FORMAT = '%(asctime)s %(clientip)-15s %(user)-8s %(message)s'
+FORMAT = '%(asctime)s %(levelname)s %(message)s'
 logging.basicConfig(level=logging.INFO, format=FORMAT)
 
 
@@ -16,20 +18,24 @@ urls = {
 try:
 
     for name, url in urls.items():
-        logger.info(f"Started downloading {name} #")
+        logger.info(f"Started downloading {name}")
         response = requests.get(url, stream=True, timeout=60)
         response.raise_for_status()  # Raise an error for bad HTTP status codes 
 
-        with open(name, mode="wb") as file:
-            for chunk in response.iter_content(chunk_size=10 * 1024):
-                file.write(chunk)
-        logger.info(f"Finished extracting {name}")
+        with tempfile.TemporaryDirectory() as tmpdirname:
+            zip_path = Path(tmpdirname) / name
+            logger.info("Created temporary directory")
+            with open(zip_path, mode="wb") as file:
+                for chunk in response.iter_content(chunk_size=1024 * 1024):
+                    file.write(chunk)
+                    logger.info(f"Chunk {len(chunk)} done.")
+                logger.info(f"Finished downloading {name}")
 
-        logger.info(f"Unzipping of {name} initiated #")
-        with zipfile.ZipFile(name) as archive:
-            archive.extractall("data")
+            logger.info(f"Unzipping of {name} initiated")
+            with zipfile.ZipFile(zip_path) as archive:
+                archive.extractall("data")
 
-        logger.info(f"Done with the {name}")
+            logger.info(f"Done with the {name}")
 
 except requests.RequestException as error:
     logger.error(f"Download of file {name} failed : {error}")
